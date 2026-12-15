@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Configuration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="entete">
+        <div class="logo"></div>
+        <div class="titres">
+            <h1>Centre de contrôle</h1>
+            <p class="sous-titre">Mission spatiale · Atterrissage</p>
+        </div>
+        <nav>
+            <a href="{{ url_for('bienvenue') }}">Accueil</a>
+            <a href="{{ url_for('configuration') }}">Configuration</a>
+            <a href="{{ url_for('vue_mission') }}">Mission</a>
+            <a href="{{ url_for('vue_historique') }}">Historique</a>
+        </nav>
+        <div class="ble {% if ble.connecte %}ble-ok{% else %}ble-non{% endif %}">
+            BLE : {% if ble.connecte %}connecté{% else %}déconnecté{% endif %}
+        </div>
+    </header>
+
+    <main>
+        <section class="panneau">
+            <h2>Configuration de la mission</h2>
+            <form method="post">
+                <div class="champ">
+                    <label for="g">Gravité</label>
+                    <input id="g" type="number" step="any" name="g" value="{{ config.g }}" required>
+                </div>
+                <div class="champ">
+                    <label for="v_max_haut">Vitesse max vers le haut</label>
+                    <input id="v_max_haut" type="number" step="any" name="v_max_haut" value="{{ config.v_max_haut }}" required>
+                </div>
+                <div class="champ">
+                    <label for="v_max_bas">Vitesse max vers le bas</label>
+                    <input id="v_max_bas" type="number" step="any" name="v_max_bas" value="{{ config.v_max_bas }}" required>
+                </div>
+                <div class="champ">
+                    <label for="v_max_lat">Vitesse max latérale</label>
+                    <input id="v_max_lat" type="number" step="any" name="v_max_lat" value="{{ config.v_max_lat }}" required>
+                </div>
+                <div class="champ">
+                    <label for="carburant">Carburant</label>
+                    <input id="carburant" type="number" step="any" name="carburant" value="{{ config.carburant }}" required>
+                </div>
+                <div class="champ">
+                    <label for="hauteur">Hauteur de départ</label>
+                    <input id="hauteur" type="number" step="any" name="hauteur" value="{{ config.hauteur }}" required>
+                </div>
+                <div class="champ">
+                    <label for="seuil">Seuil d'atterrissage</label>
+                    <input id="seuil" type="number" step="any" name="seuil" value="{{ config.seuil }}" required>
+                </div>
+                <div class="champ">
+                    <label for="ralentissement">Ralentissement horizontal</label>
+                    <input id="ralentissement" type="number" step="any" name="ralentissement" value="{{ config.ralentissement }}" required>
+                </div>
+                <button class="bouton" type="submit">Enregistrer</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

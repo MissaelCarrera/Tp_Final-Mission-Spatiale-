@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mission spatiale</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="entete">
+        <div class="logo"></div>
+        <div class="titres">
+            <h1>Centre de contrôle</h1>
+            <p class="sous-titre">Mission spatiale · Atterrissage</p>
+        </div>
+        <nav>
+            <a href="{{ url_for('bienvenue') }}">Accueil</a>
+            <a href="{{ url_for('configuration') }}">Configuration</a>
+            <a href="{{ url_for('vue_mission') }}">Mission</a>
+            <a href="{{ url_for('vue_historique') }}">Historique</a>
+        </nav>
+        <div class="ble {% if ble.connecte %}ble-ok{% else %}ble-non{% endif %}">
+            BLE : {% if ble.connecte %}connecté{% else %}déconnecté{% endif %}
+        </div>
+    </header>
+
+    <main>
+        <section class="panneau">
+            <h2>Configuration actuelle</h2>
+            <ul class="liste">
+                <li><span>Gravité</span> <strong>{{ config.g }}</strong></li>
+                <li><span>Vitesse max vers le haut</span> <strong>{{ config.v_max_haut }}</strong></li>
+                <li><span>Vitesse max vers le bas</span> <strong>{{ config.v_max_bas }}</strong></li>
+                <li><span>Vitesse max latérale</span> <strong>{{ config.v_max_lat }}</strong></li>
+                <li><span>Carburant</span> <strong>{{ config.carburant }}</strong></li>
+                <li><span>Hauteur de départ</span> <strong>{{ config.hauteur }}</strong></li>
+                <li><span>Seuil d'atterrissage</span> <strong>{{ config.seuil }}</strong></li>
+                <li><span>Ralentissement horizontal</span> <strong>{{ config.ralentissement }}</strong></li>
+            </ul>
+            <a class="bouton" href="{{ url_for('configuration') }}">Modifier la configuration</a>
+            <a class="bouton" href="{{ url_for('vue_mission') }}">Voir la mission</a>
+        </section>
+    </main>
+</body>
+</html>

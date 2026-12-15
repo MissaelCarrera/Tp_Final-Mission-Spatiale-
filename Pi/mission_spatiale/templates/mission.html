@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mission</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-etat="{{ mission.etat }}" data-ble="{{ 'true' if ble.connecte else 'false' }}">
+    <header class="entete">
+        <div class="logo"></div>
+        <div class="titres">
+            <h1>Centre de contrôle</h1>
+            <p class="sous-titre">Mission spatiale · Atterrissage</p>
+        </div>
+        <nav>
+            <a href="{{ url_for('bienvenue') }}">Accueil</a>
+            <a href="{{ url_for('configuration') }}">Configuration</a>
+            <a href="{{ url_for('vue_mission') }}">Mission</a>
+            <a href="{{ url_for('vue_historique') }}">Historique</a>
+        </nav>
+        <div class="ble {% if ble.connecte %}ble-ok{% else %}ble-non{% endif %}">
+            BLE : {% if ble.connecte %}connecté{% else %}déconnecté{% endif %}
+        </div>
+    </header>
+
+    <main>
+        <section class="statut">
+            <span class="badge etat-{{ mission.etat }}">{{ mission.etat }}</span>
+
+            {% if mission.etat == "EN_COURS" %}
+            <form method="POST" action="{{ url_for('abandonner') }}">
+                <button class="bouton" type="submit">Abandonner</button>
+            </form>
+            {% elif ble.connecte %}
+            <form method="POST" action="{{ url_for('lancer') }}">
+                <button class="bouton" type="submit">Lancer la mission</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <div id="alerte-danger" class="alerte rouge" hidden>Approche dangereuse : vitesse de descente trop élevée!</div>
+        <div id="alerte-gauche" class="alerte jaune" hidden>Proche de la limite gauche de la zone</div>
+        <div id="alerte-droite" class="alerte jaune" hidden>Proche de la limite droite de la zone</div>
+        {% if mission.etat == "SUCCES" %}
+        <div class="alerte verte">Atterrissage réussi! Score : {{ mission.score }} m de la cible</div>
+        {% endif %}
+        {% if mission.etat == "ECHEC" %}
+        <div class="alerte rouge">Échec de la mission</div>
+        {% endif %}
+
+        <div class="grille">
+            <section class="panneau">
+                <h2>Trajectoire</h2>
+                <svg class="carte" viewBox="0 0 100 156">
+                    <rect x="0" y="0" width="100" height="150" class="zone"/>
+                    <rect x="0" y="0" width="15" height="150" class="bande"/>
+                    <rect x="85" y="0" width="15" height="150" class="bande"/>
+                    <rect x="0" y="150" width="100" height="6" class="sol"/>
+                    <polygon id="cible" points="{{ mission.cible - 3 }},150 {{ mission.cible + 3 }},150 {{ mission.cible }},142" class="cible"/>
+                    <polyline id="trace" class="trace" points="{% for p in trajectoire %}{{ p.x }},{{ 150 - p.y }} {% endfor %}"/>
+                    <circle id="vaisseau" class="vaisseau" cx="{{ mission.x }}" cy="{{ 150 - mission.y }}" r="2.2"/>
+                </svg>
+                <p class="legende">Triangle rouge : la cible · Point blanc : la navette</p>
+            </section>
+
+            <section class="panneau">
+                <h2>Télémétrie</h2>
+                <div class="cadrans">
+                    <div class="cadran">
+                        <span class="nom">Altitude</span>
+                        <span class="valeur"><span id="val-y">{{ mission.y }}</span> <small>m</small></span>
+                    </div>
+                    <div class="cadran">
+                        <span class="nom">Vitesse verticale</span>
+                        <span class="valeur"><span id="val-vy">{{ mission.vy }}</span> <small>m/s</small></span>
+                    </div>
+                    <div class="cadran">
+                        <span class="nom">Vitesse horizontale</span>
+                        <span class="valeur"><span id="val-vx">{{ mission.vx }}</span> <small>m/s</small></span>
+                    </div>
+                    <div class="cadran">
+                        <span class="nom">Angle</span>
+                        <span class="valeur"><span id="val-angle">{{ mission.angle }}</span> <small>°</small></span>
+                    </div>
+                    <div class="cadran">
+                        <span class="nom">Écart à la cible</span>
+                        <span class="valeur"><span id="val-ecart">{{ "%.1f"|format(ecart) }}</span> <small>m</small></span>
+                    </div>
+                    <div class="cadran">
+                        <span class="nom">Position</span>
+                        <span class="valeur"><span id="val-x">{{ mission.x }}</span> <small>m</small></span>
+                    </div>
+                </div>
+
+                <h3>Carburant : <span id="val-carburant">{{ mission.carburant }}</span></h3>
+                <div class="barre">
+                    <div id="barre-carburant" class="barre-remplie" style="width: {{ mission.carburant / config.carburant * 100 }}%"></div>
+                </div>
+            </section>
+        </div>
+        <section class="panneau">
+            <h2>Paramètres de la mission</h2>
+            <table class="tableau">
+                {% for nom, valeur in parametres.items() %}
+                <tr>
+                    <td>{{ noms[nom] }}</td>
+                    <td>{{ valeur }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+    </main>
+
+    <script>
+        // Toutes les 0,2 seconde, on demande les données au serveur (JSON)
+        // et on change les éléments de la page, sans recharger la page.
+        function majPage() {
+            fetch("/donnees")
+                .then(function (reponse) { return reponse.json(); })
+                .then(function (d) {
+                    var m = d.mission;
+
+                    // début ou fin de mission, ou BLE connecté/déconnecté :
+                    // on recharge la page pour mettre à jour le badge et les boutons
+                    if (m.etat !== document.body.dataset.etat ||
+                        String(d.ble) !== document.body.dataset.ble) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    // les chiffres
+                    document.getElementById("val-y").textContent = m.y;
+                    document.getElementById("val-vy").textContent = m.vy;
+                    document.getElementById("val-vx").textContent = m.vx;
+                    document.getElementById("val-angle").textContent = m.angle;
+                    document.getElementById("val-x").textContent = m.x;
+                    document.getElementById("val-ecart").textContent = (m.x - m.cible).toFixed(1);
+                    document.getElementById("val-carburant").textContent = m.carburant;
+
+                    // la barre de carburant
+                    var pourcentage = m.carburant / d.carburant_max * 100;
+                    if (pourcentage > 100) {
+                        pourcentage = 100;
+                    }
+                    document.getElementById("barre-carburant").style.width = pourcentage + "%";
+
+                    // le graphique : la trajectoire, le vaisseau et la cible
+                    var points = "";
+                    for (var i = 0; i < d.trajectoire.length; i++) {
+                        points += d.trajectoire[i].x + "," + (150 - d.trajectoire[i].y) + " ";
+                    }
+                    document.getElementById("trace").setAttribute("points", points);
+
+                    var vaisseau = document.getElementById("vaisseau");
+                    vaisseau.setAttribute("cx", m.x);
+                    vaisseau.setAttribute("cy", 150 - m.y);
+
+                    var c = m.cible;
+                    document.getElementById("cible").setAttribute("points",
+                        (c - 3) + ",150 " + (c + 3) + ",150 " + c + ",142");
+
+                    // les alertes (visibles seulement pendant la mission)
+                    var enCours = (m.etat === "EN_COURS");
+                    document.getElementById("alerte-danger").hidden = !(enCours && m.y < 40 && -m.vy > d.seuil);
+                    document.getElementById("alerte-gauche").hidden = !(enCours && m.x < 15);
+                    document.getElementById("alerte-droite").hidden = !(enCours && m.x > 85);
+                });
+        }
+
+        setInterval(majPage, 200);
+    </script>
+</body>
+</html>

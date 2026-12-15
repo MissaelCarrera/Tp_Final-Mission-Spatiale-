@@ -1,0 +1,459 @@
+/* ===== Thème centre de contrôle spatial ===== */
+:root {
+    --fond: #05070f;
+    --panneau: rgba(12, 20, 45, 0.85);
+    --bleu: #0b3d91;
+    --rouge: #fc3d21;
+    --cyan: #5fd0ff;
+    --vert: #3ddc97;
+    --jaune: #ffc857;
+    --texte: #e8ecf7;
+    --texte-doux: #8d9bbd;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--texte);
+    font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    background-color: var(--fond);
+    /* le ciel étoilé : plusieurs petits points + une lueur en haut */
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, #ffffff, transparent),
+        radial-gradient(1px 1px at 120px 80px, #cfe3ff, transparent),
+        radial-gradient(1.5px 1.5px at 200px 150px, #ffffff, transparent),
+        radial-gradient(1px 1px at 70px 170px, #ffe9c4, transparent),
+        radial-gradient(ellipse at top, #0e1b3d 0%, transparent 60%);
+    background-size: 220px 200px, 260px 240px, 300px 280px, 180px 210px, 100% 100%;
+    background-attachment: fixed;
+}
+
+/* ----- En-tête ----- */
+.entete {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 14px 28px;
+    background: rgba(5, 10, 28, 0.9);
+    border-bottom: 3px solid var(--rouge);
+}
+
+.logo {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: radial-gradient(circle at 35% 35%, #3b6fd1, var(--bleu) 70%);
+}
+
+.logo::after {
+    content: "";
+    position: absolute;
+    inset: -6px -12px;
+    border: 2px solid var(--rouge);
+    border-radius: 50%;
+    transform: rotate(-25deg);
+}
+
+.titres {
+    flex: 1;
+}
+
+.entete h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.sous-titre {
+    margin: 2px 0 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+
+nav a {
+    margin-left: 18px;
+    color: var(--texte);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+}
+
+nav a:hover {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+}
+
+/* ----- Contenu ----- */
+main {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 20px;
+}
+
+.panneau {
+    background: var(--panneau);
+    border: 1px solid rgba(95, 208, 255, 0.3);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 18px rgba(95, 208, 255, 0.12);
+}
+
+h2 {
+    margin: 0 0 14px 0;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+}
+
+h3 {
+    margin: 18px 0 8px 0;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+
+.grille {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 800px) {
+    .grille {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ----- Boutons ----- */
+.bouton {
+    display: inline-block;
+    margin: 10px 10px 0 0;
+    padding: 10px 20px;
+    color: #ffffff;
+    background: var(--bleu);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bouton:hover {
+    background: var(--rouge);
+    border-color: var(--rouge);
+}
+
+/* ----- Statut et alertes ----- */
+.statut {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.statut .bouton {
+    margin: 0;
+}
+
+.badge {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    letter-spacing: 3px;
+    border: 2px solid;
+}
+
+.etat-PRETE {
+    color: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.etat-EN_COURS {
+    color: var(--jaune);
+    border-color: var(--jaune);
+    animation: clignote 1.4s infinite;
+}
+
+.etat-SUCCES {
+    color: var(--vert);
+    border-color: var(--vert);
+}
+
+.etat-ECHEC {
+    color: var(--rouge);
+    border-color: var(--rouge);
+}
+
+.etat-ABANDON {
+    color: var(--texte-doux);
+    border-color: var(--texte-doux);
+}
+
+@keyframes clignote {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.alerte {
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border-left: 6px solid;
+    font-weight: bold;
+}
+
+.alerte.rouge {
+    color: #ffd9d2;
+    background: rgba(252, 61, 33, 0.18);
+    border-color: var(--rouge);
+}
+
+.alerte.jaune {
+    color: #fff0cc;
+    background: rgba(255, 200, 87, 0.15);
+    border-color: var(--jaune);
+}
+
+.alerte.verte {
+    color: #d3ffe9;
+    background: rgba(61, 220, 151, 0.15);
+    border-color: var(--vert);
+}
+
+/* ----- Télémétrie ----- */
+.cadrans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.cadran {
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(95, 208, 255, 0.2);
+    border-radius: 6px;
+}
+
+.cadran .nom {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+
+.cadran .valeur {
+    display: block;
+    margin-top: 6px;
+    font-family: "Courier New", monospace;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: var(--cyan);
+    text-shadow: 0 0 8px rgba(95, 208, 255, 0.6);
+}
+
+.cadran small {
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+
+.barre {
+    height: 16px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(95, 208, 255, 0.3);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.barre-remplie {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rouge), var(--jaune), var(--vert));
+}
+
+/* ----- Carte de la trajectoire (SVG) ----- */
+.carte {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(95, 208, 255, 0.2);
+    border-radius: 6px;
+}
+
+.carte .zone {
+    fill: rgba(255, 255, 255, 0.02);
+    stroke: var(--cyan);
+    stroke-width: 0.4;
+    stroke-dasharray: 2 2;
+}
+
+.carte .bande {
+    fill: rgba(255, 200, 87, 0.1);
+}
+
+.carte .sol {
+    fill: #2a2f45;
+}
+
+.carte .cible {
+    fill: var(--rouge);
+}
+
+.carte .trace {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 0.8;
+    stroke-dasharray: 2 1.5;
+}
+
+.carte .vaisseau {
+    fill: #ffffff;
+    stroke: var(--cyan);
+    stroke-width: 0.8;
+}
+
+.legende {
+    margin: 10px 0 0 0;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+
+/* ----- Liste et formulaire ----- */
+.liste {
+    list-style: none;
+    margin: 0 0 10px 0;
+    padding: 0;
+}
+
+.liste li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(95, 208, 255, 0.15);
+}
+
+.liste span {
+    color: var(--texte-doux);
+}
+
+.liste strong {
+    font-family: "Courier New", monospace;
+    color: var(--cyan);
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 14px;
+}
+
+.champ label {
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+
+.champ input {
+    padding: 10px;
+    color: var(--cyan);
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(95, 208, 255, 0.4);
+    border-radius: 6px;
+    font-family: "Courier New", monospace;
+    font-size: 1rem;
+}
+
+.champ input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(95, 208, 255, 0.5);
+}
+
+/* ----- Indicateur de connexion Bluetooth ----- */
+.ble {
+    padding: 6px 14px;
+    border: 1px solid;
+    border-radius: 20px;
+    font-family: "Courier New", monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.ble::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ble-ok {
+    color: var(--vert);
+    border-color: var(--vert);
+}
+
+.ble-ok::before {
+    box-shadow: 0 0 8px var(--vert);
+}
+
+.ble-non {
+    color: var(--rouge);
+    border-color: var(--rouge);
+}
+
+.statut form {
+    margin: 0;
+}
+
+button.bouton {
+    font-family: inherit;
+}
+
+/* ----- Tableaux (historique et paramètres) ----- */
+.tableau {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tableau th,
+.tableau td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tableau th {
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.tableau td {
+    font-family: "Courier New", monospace;
+}
